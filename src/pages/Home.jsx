@@ -1,6 +1,5 @@
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
-import Marquee from '../components/Marquee'
 import Products from '../components/Products'
 import BrandsSection from '../components/BrandsSection'
 import Manifesto from '../components/Manifesto'
@@ -17,7 +16,6 @@ export default function Home() {
       <Navbar />
       <main id="top">
         <Hero />
-        <Marquee />
         <Products limit={6} showLink={true} />
         <BrandsSection />
         <Manifesto />
