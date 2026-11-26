@@ -144,5 +144,16 @@ function BannerSlider({ banners, sliderSettings = {} }) {
   }, [banners.length, sliderSettings.autoplay, switchInterval])
   if (!banners.length) return <section className="pt-[104px] min-h-[50vh] bg-white"><div className="brand-shell py-20"><h1 className="display-title">Homepage banners are being prepared.</h1></div></section>
   const banner = banners[active]
+  if (!banner.title && !banner.subtitle && !banner.description && !banner.linkText) {
+    return <section className="pt-[80px] max-md:pt-[66px] bg-white" aria-label="Homepage banners">
+      <div className="relative">
+        <picture>
+          <source media="(max-width: 640px)" srcSet={banner.mobileImage || banner.image}/>
+          <img src={optimizedImageUrl(banner.image, { width: 2200, quality: 'auto:good' })} alt={`Global Cosmetics Lines product banner ${active + 1}`} className="block w-full h-auto"/>
+        </picture>
+        {banners.length > 1 && <div className="absolute bottom-4 inset-x-0 flex justify-center gap-2">{banners.map((item, index) => <button key={`${item.image}-${index}`} type="button" aria-label={`Show banner ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)} className={`h-3 rounded-full border border-white transition-all ${active === index ? 'w-8 bg-[var(--color-wine)]' : 'w-3 bg-white'}`}/>)}</div>}
+      </div>
+    </section>
+  }
   return <section className="pt-[80px] bg-white" aria-label="Homepage banners"><div className="relative min-h-[620px] max-md:min-h-[520px] overflow-hidden bg-[var(--color-paper)]"><picture><source media="(max-width: 640px)" srcSet={banner.mobileImage || banner.image}/><img src={optimizedImageUrl(banner.image, { width: 2200, quality: 'auto:good' })} alt={banner.title || 'Global Cosmetics Lines banner'} className="absolute inset-0 w-full h-full object-cover"/></picture><div className="absolute inset-0 bg-black/30"/><div className="brand-shell relative min-h-[620px] max-md:min-h-[520px] flex items-end pb-16 max-md:pb-12"><div className="max-w-[640px] text-white"><p className="text-lg mb-3">{banner.subtitle}</p><h1 className="display-title text-white text-[clamp(3rem,7vw,6.5rem)] leading-[.9]">{banner.title}</h1>{banner.description && <p className="mt-6 text-lg leading-relaxed text-white/90">{banner.description}</p>}{banner.linkText && banner.linkUrl && <Link to={banner.linkUrl} className="inline-flex mt-7 px-5 py-3 bg-white text-[var(--color-ink)] font-bold rounded-[12px]">{banner.linkText}</Link>}</div></div>{banners.length > 1 && <div className="absolute bottom-7 left-0 right-0 flex justify-center gap-2">{banners.map((item, index) => <button key={`${item.title}-${index}`} type="button" onClick={() => setActive(index)} aria-label={`Show banner ${index + 1}`} className={`h-2 rounded-full transition-all ${index === active ? 'w-8 bg-white' : 'w-2 bg-white/60'}`}/>)}</div>}</div></section>
 }

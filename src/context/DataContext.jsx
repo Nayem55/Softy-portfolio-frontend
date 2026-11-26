@@ -221,15 +221,7 @@ const normalizeCompanyLanguage = (value, key = '') => {
 }
 
 const normalizeContent = (value) => {
-  if (!isDemoContent(value)) return normalizeCompanyLanguage(value)
-  return normalizeCompanyLanguage({
-    ...value,
-    ...softyyContent,
-    pages: {
-      ...softyyContent.pages,
-      ...(value?.pages || {}),
-    },
-  })
+  return normalizeCompanyLanguage(value)
 }
 
 const fallbackBrands = [
