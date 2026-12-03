@@ -121,16 +121,9 @@ export default function ProductDetail() {
                     </p>
                   )}
 
-                  <p className={`text-[var(--color-muted)] text-[1.05rem] leading-[1.7] ${barcode ? 'mb-4' : 'mb-8'}`}>
+                  <p className="mb-8 text-[var(--color-muted)] text-[1.05rem] leading-[1.7]">
                     {product.details || product.desc}
                   </p>
-
-                  {barcode && (
-                    <dl className="mb-8 rounded-lg border border-[var(--color-line)] bg-white px-4 py-3">
-                      <dt className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Barcode</dt>
-                      <dd className="mt-1 break-all text-sm font-semibold tabular-nums text-[var(--color-ink)]">{barcode}</dd>
-                    </dl>
-                  )}
 
                   {product.features && product.features.length > 0 && (
                     <div className="mb-8">
@@ -157,6 +150,12 @@ export default function ProductDetail() {
                       View All Products
                     </Link>
                   </div>
+                  {barcode && (
+                    <p className="mt-4 break-words text-xs text-[var(--color-muted)]">
+                      <span className="font-semibold">Barcode:</span>{' '}
+                      <span className="tabular-nums">{barcode}</span>
+                    </p>
+                  )}
                 </div>
               </div>
             </ScrollReveal>
