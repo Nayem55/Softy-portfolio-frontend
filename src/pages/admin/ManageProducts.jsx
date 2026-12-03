@@ -268,9 +268,9 @@ export default function ManageProducts() {
                 <div>
                   <label className="block text-xs font-bold text-[var(--color-muted)] mb-1.5 uppercase tracking-wider">Features (one per line)</label>
                   <textarea
-                    value={form.features} rows={3}
+                    value={form.features} rows={6}
                     onChange={(e) => handleChange('features', e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm outline-none focus:border-[var(--color-wine)] transition-colors resize-none"
+                    className="w-full min-h-36 field-sizing-content px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm outline-none focus:border-[var(--color-wine)] transition-colors resize-y"
                     placeholder="Cruelty-free&#10;Vegan&#10;Long-lasting"
                   />
                 </div>
@@ -278,9 +278,9 @@ export default function ManageProducts() {
                 <div>
                   <label className="block text-xs font-bold text-[var(--color-muted)] mb-1.5 uppercase tracking-wider">Details</label>
                   <textarea
-                    value={form.details} rows={3}
+                    value={form.details} rows={8}
                     onChange={(e) => handleChange('details', e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm outline-none focus:border-[var(--color-wine)] transition-colors resize-none"
+                    className="w-full min-h-48 field-sizing-content px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm outline-none focus:border-[var(--color-wine)] transition-colors resize-y"
                   />
                 </div>
 
