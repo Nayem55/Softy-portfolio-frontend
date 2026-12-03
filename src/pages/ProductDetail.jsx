@@ -11,6 +11,7 @@ export default function ProductDetail() {
   const { products, brands, categories } = useData()
 
   const product = products.find(p => (p.slug || p._id) === slug)
+  const barcode = String(product?.barcode ?? '').trim()
   const brand = product ? brands.find(b => b._id === product.brandId) : null
   const category = product ? categories.find(c => c._id === product.categoryId) : null
 
@@ -91,9 +92,16 @@ export default function ProductDetail() {
                     </p>
                   )}
 
-                  <p className="text-[var(--color-muted)] text-[1.05rem] leading-[1.7] mb-8">
+                  <p className={`text-[var(--color-muted)] text-[1.05rem] leading-[1.7] ${barcode ? 'mb-4' : 'mb-8'}`}>
                     {product.details || product.desc}
                   </p>
+
+                  {barcode && (
+                    <dl className="mb-8 rounded-lg border border-[var(--color-line)] bg-white px-4 py-3">
+                      <dt className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Barcode</dt>
+                      <dd className="mt-1 break-all text-sm font-semibold tabular-nums text-[var(--color-ink)]">{barcode}</dd>
+                    </dl>
+                  )}
 
                   {product.features && product.features.length > 0 && (
                     <div className="mb-8">

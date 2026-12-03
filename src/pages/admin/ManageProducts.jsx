@@ -7,7 +7,7 @@ import api from '../../api'
 
 const emptyProduct = {
   title: '', slug: '', desc: '', tag: '', image: '', size: 'third', order: 0,
-  brand: '', category: '', price: '', features: '', details: '', isNew: false, inStock: true
+  brand: '', category: '', price: '', barcode: '', features: '', details: '', isNew: false, inStock: true
 }
 
 function slugify(text) {
@@ -87,6 +87,7 @@ export default function ManageProducts() {
     try {
       const payload = {
         ...form,
+        barcode: String(form.barcode ?? '').trim(),
         price: form.price !== '' ? Number(form.price) : undefined,
         features: form.features ? form.features.split('\n').map(f => f.trim()).filter(Boolean) : [],
       }
@@ -230,6 +231,17 @@ export default function ManageProducts() {
                     value={form.desc} rows={2}
                     onChange={(e) => handleChange('desc', e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm outline-none focus:border-[var(--color-wine)] transition-colors resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="portfolio-product-barcode" className="block text-xs font-bold text-[var(--color-muted)] mb-1.5 uppercase tracking-wider">Barcode</label>
+                  <input
+                    id="portfolio-product-barcode"
+                    type="text"
+                    value={form.barcode ?? ''}
+                    onChange={(e) => handleChange('barcode', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm outline-none focus:border-[var(--color-wine)] transition-colors"
                   />
                 </div>
 
