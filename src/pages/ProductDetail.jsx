@@ -151,7 +151,7 @@ export default function ProductDetail() {
                     </Link>
                   </div>
                   {barcode && (
-                    <p className="mt-4 break-words text-xs text-[var(--color-muted)]">
+                    <p className="mt-4 break-words text-base text-[var(--color-muted)]">
                       <span className="font-semibold">Barcode:</span>{' '}
                       <span className="tabular-nums">{barcode}</span>
                     </p>
