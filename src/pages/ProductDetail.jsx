@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useData } from '../context/DataContext'
 import Navbar from '../components/Navbar'
@@ -5,6 +6,36 @@ import Footer from '../components/Footer'
 import Grain from '../components/Grain'
 import ScrollReveal from '../components/ScrollReveal'
 import { optimizedImageUrl } from '../utils/imageUrl'
+
+function ProductImages({ product }) {
+  const [selected, setSelected] = useState(0)
+  const images = [...new Set([
+    product.image,
+    ...(Array.isArray(product.images) ? product.images : []),
+  ].filter(Boolean))]
+  const active = selected < images.length ? selected : 0
+
+  return (
+    <div>
+      <div className="image-card-smooth aspect-square overflow-hidden p-1.5">
+        {images.length > 0 ? (
+          <img src={optimizedImageUrl(images[active], { width: 1000 })} alt={product.title} className="h-full w-full rounded-[18px] object-cover" />
+        ) : (
+          <div className="grid h-full place-items-center text-sm text-[var(--color-muted)]">No product photo available</div>
+        )}
+      </div>
+      {images.length > 1 && (
+        <div className="mt-4 flex flex-wrap gap-3" aria-label="Product photos">
+          {images.map((image, index) => (
+            <button key={image} type="button" aria-label={`Show product photo ${index + 1}`} aria-pressed={index === active} onClick={() => setSelected(index)} className={`h-16 w-16 overflow-hidden rounded-lg border-2 bg-white p-0.5 sm:h-20 sm:w-20 ${index === active ? 'border-[var(--color-wine)]' : 'border-[var(--color-line)]'}`}>
+              <img src={optimizedImageUrl(image, { width: 160 })} alt="" loading="lazy" className="h-full w-full rounded object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -60,9 +91,7 @@ export default function ProductDetail() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] gap-10 items-start">
-                <div className="image-card-smooth aspect-square overflow-hidden p-1.5">
-                  <img src={optimizedImageUrl(product.image, { width: 1000 })} alt={product.title} className="h-full w-full rounded-[18px] object-cover" />
-                </div>
+                <ProductImages key={slug} product={product} />
 
                 <div>
                   {product.isNew && (

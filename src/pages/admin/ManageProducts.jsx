@@ -6,7 +6,7 @@ import { ArrowLeft, Plus, Trash2, Save, Upload, GripVertical, Edit3, X } from 'l
 import api from '../../api'
 
 const emptyProduct = {
-  title: '', slug: '', desc: '', tag: '', image: '', size: 'third', order: 0,
+  title: '', slug: '', desc: '', tag: '', images: [], size: 'third', order: 0,
   brand: '', category: '', price: '', barcode: '', features: '', details: '', isNew: false, inStock: true
 }
 
@@ -21,6 +21,7 @@ export default function ManageProducts() {
   const [form, setForm] = useState({ ...emptyProduct })
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [imageUrl, setImageUrl] = useState('')
   const [slugEdited, setSlugEdited] = useState(false)
 
   useEffect(() => { fetchProducts(); fetchBrands(); fetchCategories() }, [])
@@ -41,35 +42,49 @@ export default function ManageProducts() {
   }
 
   const handleImageUpload = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!files.length) return
     setUploading(true)
+    let failed = 0
     try {
-      const formData = new FormData()
-      formData.append('image', file)
-      const res = await api.post('/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
-      handleChange('image', res.data.url)
-      toast.success('Image uploaded!')
-    } catch (err) {
-      toast.error('Upload failed')
+      for (const file of files) {
+        try {
+          const body = new FormData()
+          body.append('image', file)
+          const { data } = await api.post('/upload', body)
+          if (!data.url) throw new Error('No image URL returned')
+          addImage(data.url)
+        } catch {
+          failed++
+        }
+      }
+      if (failed) toast.error(`${failed} of ${files.length} images could not be uploaded`)
     } finally {
       setUploading(false)
     }
   }
 
+  const addImage = (url) => {
+    const image = url.trim()
+    if (!image) return
+    setForm(current => ({ ...current, images: [...new Set([...current.images, image])] }))
+  }
+
   const openAdd = () => {
     setForm({ ...emptyProduct })
+    setImageUrl('')
     setEditing(null)
     setSlugEdited(false)
     setShowForm(true)
   }
 
   const openEdit = (product) => {
+    setImageUrl('')
     setForm({
       ...emptyProduct,
       ...product,
+      images: [...new Set([product.image, ...(Array.isArray(product.images) ? product.images : [])].filter(Boolean))],
       brand: product.brand?._id || product.brand || '',
       category: product.category?._id || product.category || '',
       price: product.price ?? '',
@@ -82,11 +97,15 @@ export default function ManageProducts() {
   }
 
   const handleSave = async () => {
+    if (uploading || saving) return
     if (!form.title) { toast.error('Title is required'); return }
     setSaving(true)
     try {
+      const images = [...new Set([...form.images, imageUrl.trim()].filter(Boolean))]
       const payload = {
         ...form,
+        images,
+        image: images[0] || '',
         barcode: String(form.barcode ?? '').trim(),
         price: form.price !== '' ? Number(form.price) : undefined,
         features: form.features ? form.features.split('\n').map(f => f.trim()).filter(Boolean) : [],
@@ -144,18 +163,19 @@ export default function ManageProducts() {
         {/* Product Form Modal */}
         {showForm && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div className="bg-[var(--color-paper)] rounded-2xl p-6 w-full max-w-lg border border-[var(--color-line)] shadow-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-bold text-[var(--color-ink)]" style={{ fontFamily: 'var(--font-italiana)' }}>
+            <div role="dialog" aria-modal="true" aria-labelledby="product-form-title" className="flex flex-col bg-[var(--color-paper)] rounded-2xl w-full max-w-6xl border border-[var(--color-line)] shadow-2xl max-h-[94dvh] overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[var(--color-line)] px-5 py-4 sm:px-7">
+                <h2 id="product-form-title" className="text-xl font-bold text-[var(--color-ink)]">
                   {editing ? 'Edit Product' : 'Add Product'}
                 </h2>
-                <button onClick={() => { setShowForm(false); setEditing(null); setSlugEdited(false) }} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
+                <button aria-label="Close product editor" disabled={uploading || saving} onClick={() => { setShowForm(false); setEditing(null); setSlugEdited(false) }} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors disabled:opacity-50">
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+              <div className="min-h-0 overflow-y-auto grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.74fr)]">
+                <div className="space-y-4">
+                <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-[var(--color-muted)] mb-1.5 uppercase tracking-wider">Title *</label>
                     <input
@@ -306,45 +326,49 @@ export default function ManageProducts() {
                   </label>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-muted)] mb-1.5 uppercase tracking-wider">Image URL</label>
-                  <div className="flex gap-3 items-start">
-                    <input
-                      type="text" value={form.image}
-                      onChange={(e) => handleChange('image', e.target.value)}
-                      className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--color-line)] bg-white text-sm outline-none focus:border-[var(--color-wine)] transition-colors"
-                      placeholder="URL or upload"
-                    />
-                    <label className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[var(--color-line)] text-xs font-bold text-[var(--color-ink)] cursor-pointer hover:bg-gray-50 transition-colors">
-                      <Upload size={14} />
-                      {uploading ? '...' : 'Upload'}
-                      <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} disabled={uploading} />
-                    </label>
-                  </div>
-                  {form.image && (
-                    <div className="mt-3 w-full h-40 rounded-xl overflow-hidden border border-[var(--color-line)] softyy-media-frame p-3">
-                      <img src={form.image} alt="Preview" className="softyy-media-contain" />
-                    </div>
-                  )}
                 </div>
-
-                <div className="flex gap-3 pt-2">
+                <section aria-labelledby="product-images-title" className="min-w-0 self-start rounded-xl border border-[var(--color-line)] bg-[var(--color-bg)] p-4">
+                  <h3 id="product-images-title" className="font-bold">Product images</h3>
+                  <p className="mt-1 text-sm text-[var(--color-muted)]">The cover appears in the catalog. All images appear on the product page.</p>
+                  <label className="relative mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--color-line)] bg-white px-4 py-2.5 text-sm font-bold cursor-pointer focus-within:ring-2 focus-within:ring-[var(--color-wine)]">
+                    <Upload size={16} /> {uploading ? 'Uploading images…' : 'Upload images'}
+                    <input type="file" accept="image/*" multiple className="sr-only" onChange={handleImageUpload} disabled={uploading || saving} />
+                  </label>
+                  <div className="mt-3 flex gap-2">
+                    <input type="text" aria-label="Product image URL" value={imageUrl} onChange={e => setImageUrl(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { addImage(imageUrl); setImageUrl('') } }} placeholder="Paste an image URL" className="min-w-0 flex-1 rounded-lg border border-[var(--color-line)] bg-white px-3 py-2 text-sm" />
+                    <button type="button" disabled={!imageUrl.trim() || saving} onClick={() => { addImage(imageUrl); setImageUrl('') }} className="rounded-lg border border-[var(--color-line)] bg-white px-3 text-sm font-bold disabled:opacity-50">Add URL</button>
+                  </div>
+                  {form.images.length === 0 && <p className="mt-4 text-sm text-[var(--color-muted)]">No images added yet.</p>}
+                  <ul className="mt-4 grid grid-cols-2 gap-3">
+                    {form.images.map((image, index) => (
+                      <li key={image} className="min-w-0 overflow-hidden rounded-lg border border-[var(--color-line)] bg-white">
+                        <img src={image} alt={`Product image ${index + 1}`} className="aspect-square w-full object-contain" />
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-line)] p-2">
+                          {index === 0 ? <span className="text-xs font-bold">Cover</span> : <button type="button" onClick={() => setForm(current => ({ ...current, images: [image, ...current.images.filter(url => url !== image)] }))} className="text-xs font-semibold text-[var(--color-wine)] hover:underline">Set as cover</button>}
+                          <button type="button" aria-label={`Remove image ${index + 1}`} onClick={() => setForm(current => ({ ...current, images: current.images.filter(url => url !== image) }))} className="p-1 text-red-700"><Trash2 size={16} /></button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+                <div className="flex shrink-0 justify-end gap-3 border-t border-[var(--color-line)] px-5 py-4 sm:px-7">
                   <button
                     onClick={handleSave}
-                    disabled={saving}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--color-wine)] text-white font-bold text-sm transition-all hover:-translate-y-0.5 disabled:opacity-50"
+                    disabled={saving || uploading}
+                    className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--color-wine)] text-white font-bold text-sm disabled:opacity-50"
                   >
                     <Save size={16} />
                     {saving ? 'Saving...' : editing ? 'Update Product' : 'Create Product'}
                   </button>
                   <button
+                    disabled={saving || uploading}
                     onClick={() => { setShowForm(false); setEditing(null); setSlugEdited(false) }}
                     className="px-5 py-3 rounded-xl border border-[var(--color-line)] text-sm font-bold text-[var(--color-ink)] hover:bg-gray-50 transition-colors"
                   >
                     Cancel
                   </button>
                 </div>
-              </div>
             </div>
           </div>
         )}
