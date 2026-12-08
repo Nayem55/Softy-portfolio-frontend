@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../utils/imageUrl'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Products from '../components/Products'
@@ -63,7 +64,7 @@ export default function Collection() {
                       className={`${index === 0 ? 'col-span-2' : ''} image-card-smooth group block overflow-hidden transition-all duration-300 hover:-translate-y-1`}
                     >
                       <div className={`${index === 0 ? 'aspect-[2.2/1]' : 'aspect-square'} overflow-hidden rounded-[18px]`}>
-                        <img src={product.image} alt={product.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                        <img src={optimizedImageUrl(product.image, { width: 560 })} alt={product.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                       </div>
                     </Link>
                   ))}

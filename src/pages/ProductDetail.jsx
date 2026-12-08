@@ -5,7 +5,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Grain from '../components/Grain'
 import ScrollReveal from '../components/ScrollReveal'
-import { optimizedImageUrl } from '../utils/imageUrl'
+import { optimizedImageUrl, optimizedImageSrcSet } from '../utils/imageUrl'
 
 function ProductImages({ product }) {
   const [selected, setSelected] = useState(0)
@@ -19,7 +19,14 @@ function ProductImages({ product }) {
     <div>
       <div className="image-card-smooth aspect-square overflow-hidden p-1.5">
         {images.length > 0 ? (
-          <img src={optimizedImageUrl(images[active], { width: 1000 })} alt={product.title} className="h-full w-full rounded-[18px] object-cover" />
+          <img
+            src={optimizedImageUrl(images[active], { width: 1000 })}
+            srcSet={optimizedImageSrcSet(images[active], [560, 1000, 1440])}
+            sizes="(max-width: 1023px) calc(100vw - 32px), (max-width: 1400px) 46vw, 640px"
+            fetchPriority="high"
+            alt={product.title}
+            className="h-full w-full rounded-[18px] object-cover"
+          />
         ) : (
           <div className="grid h-full place-items-center text-sm text-[var(--color-muted)]">No product photo available</div>
         )}

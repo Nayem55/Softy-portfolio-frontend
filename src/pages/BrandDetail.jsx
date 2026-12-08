@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../utils/imageUrl'
 import { useParams, Link } from 'react-router-dom'
 import { useData } from '../context/DataContext'
 import Navbar from '../components/Navbar'
@@ -84,7 +85,7 @@ export default function BrandDetail() {
                   <ScrollReveal key={product._id} className="h-full">
                     <Link to={`/products/${product.slug || product._id}`} className="catalog-product-card group flex h-full flex-col overflow-hidden rounded-[20px] bg-white p-1.5 transition-all duration-300 hover:-translate-y-1">
                       <div className="aspect-[1.1/1] overflow-hidden rounded-[17px] bg-[var(--color-rose)]">
-                        <img src={product.image} alt={product.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
+                        <img src={optimizedImageUrl(product.image, { width: 560 })} alt={product.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
                       </div>
                       <div className="flex flex-1 flex-col px-4 pb-4 pt-5">
                         <span className="text-[0.68rem] font-extrabold text-[var(--color-primary)] uppercase tracking-[0.14em]">{product.tag}</span>

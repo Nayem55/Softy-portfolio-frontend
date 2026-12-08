@@ -3,7 +3,7 @@ import { useData } from '../context/DataContext'
 import ScrollReveal from './ScrollReveal'
 import { Link } from 'react-router-dom'
 import BrandGlyph from './BrandGlyph'
-import { optimizedImageUrl } from '../utils/imageUrl'
+import { optimizedImageUrl, optimizedImageSrcSet } from '../utils/imageUrl'
 
 export default function Products({ limit, showHeader = true, showLink = false }) {
   const { products, brands } = useData()
@@ -118,6 +118,8 @@ export default function Products({ limit, showHeader = true, showLink = false })
                   <div className="relative aspect-square overflow-hidden rounded-[15px] bg-[var(--color-rose)]">
                     <img
                       src={optimizedImageUrl(product.image, { width: 560 })}
+                      srcSet={optimizedImageSrcSet(product.image, [240, 560, 1000])}
+                      sizes="(max-width: 1023px) calc(50vw - 24px), (max-width: 1300px) 32vw, 420px"
                       alt={product.title}
                       loading="lazy"
                       decoding="async"

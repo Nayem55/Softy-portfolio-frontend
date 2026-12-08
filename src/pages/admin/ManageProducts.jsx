@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../../context/DataContext'
@@ -384,7 +385,7 @@ export default function ManageProducts() {
             <div key={product._id} className="bg-[var(--color-paper)] rounded-2xl p-5 border border-[var(--color-line)] flex gap-5 items-center hover:shadow-lg transition-shadow">
               <div className="w-20 h-20 rounded-xl overflow-hidden border border-[var(--color-line)] shrink-0 softyy-media-frame p-2">
                 {product.image ? (
-                  <img src={product.image} alt={product.title} className="softyy-media-contain" />
+                  <img src={optimizedImageUrl(product.image, { width: 240 })} alt={product.title} className="softyy-media-contain" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-[var(--color-muted)] text-xs">No img</div>
                 )}
