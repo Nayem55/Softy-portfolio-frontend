@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../../context/DataContext'
@@ -27,7 +28,7 @@ export default function ManageBrands() {
     setUploading(true)
     try {
       const formData = new FormData()
-      formData.append('image', file)
+      formData.append('image', await prepareImageUpload(file))
       const res = await api.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
       handleChange('logo', res.data.url)
       toast.success('Image uploaded!')

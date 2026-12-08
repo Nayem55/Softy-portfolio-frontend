@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
@@ -21,7 +22,7 @@ export default function ManageGallery() {
   const set = (key, value) => setGallery(current => ({ ...current, [key]: value }))
   const edit = (item = blank, position = null) => { setDraft({ ...blank, ...item }); setIndex(position); dialog.current.showModal() }
   const save = async () => { setBusy(true); try { await updateContent({ gallery }); toast.success('Gallery saved') } catch { toast.error('Could not save gallery') } finally { setBusy(false) } }
-  const upload = async event => { const file = event.target.files?.[0]; if (!file) return; setBusy(true); try { const body = new FormData(); body.append('image', file); const { data } = await api.post('/upload', body); if (!data.url) throw new Error(); setDraft(current => ({ ...current, image: data.url })) } catch { toast.error('Upload failed') } finally { setBusy(false) } }
+  const upload = async event => { const file = event.target.files?.[0]; if (!file) return; setBusy(true); try { const body = new FormData(); body.append('image', await prepareImageUpload(file)); const { data } = await api.post('/upload', body); if (!data.url) throw new Error(); setDraft(current => ({ ...current, image: data.url })) } catch { toast.error('Upload failed') } finally { setBusy(false) } }
   const move = (position, direction) => { const items = [...gallery.items]; const next = position + direction; if (next < 0 || next >= items.length) return; [items[position], items[next]] = [items[next], items[position]]; set('items', items) }
   const removeCategory = name => { if (!window.confirm(`Remove ${name}? Photos will become uncategorized.`)) return; setGallery(current => ({ ...current, categories: categories.filter(value => value !== name), items: current.items.map(item => item.category === name ? { ...item, category: '' } : item) })); setFilter('') }
   return <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)]"><header className="sticky top-0 z-50 bg-white border-b border-[var(--color-line)]"><div className="max-w-6xl mx-auto p-5 flex justify-between items-center gap-4"><div className="flex gap-5 items-center"><Link to="/admin" className="text-sm">← Back</Link><h1 className="text-lg font-bold">Product gallery</h1></div><button onClick={save} disabled={busy} className={button}>{busy ? 'Please wait…' : 'Save gallery'}</button></div></header><main className="max-w-6xl mx-auto p-5 space-y-7">

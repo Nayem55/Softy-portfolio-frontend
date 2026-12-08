@@ -21,7 +21,7 @@ const sections = [
   { title: 'Gallery', desc: 'Upload and arrange portfolio product photography', icon: Image, path: '/admin/gallery', color: '#7a183a' },
   { title: 'Brands', desc: 'Manage brand portfolio and logos', icon: Package, path: '/admin/brands', color: '#7a183a' },
   { title: 'Categories', desc: 'Manage product categories', icon: Package, path: '/admin/categories', color: '#b22d5d' },
-  { title: 'Marketing & integrations', desc: 'Google Analytics, Facebook Pixel, Cloudinary', icon: Settings, path: '/admin/integrations', color: '#183b7a' },
+  { title: 'Marketing & integrations', desc: 'Google Analytics, Facebook Pixel', icon: Settings, path: '/admin/integrations', color: '#183b7a' },
 ]
 
 export default function AdminDashboard() {

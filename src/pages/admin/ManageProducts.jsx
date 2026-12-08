@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
@@ -52,7 +53,7 @@ export default function ManageProducts() {
       for (const file of files) {
         try {
           const body = new FormData()
-          body.append('image', file)
+          body.append('image', await prepareImageUpload(file))
           const { data } = await api.post('/upload', body)
           if (!data.url) throw new Error('No image URL returned')
           addImage(data.url)
