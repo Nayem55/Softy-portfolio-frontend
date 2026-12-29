@@ -1,4 +1,3 @@
-import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../../context/DataContext'
@@ -28,11 +27,12 @@ export default function ManageBrands() {
     setUploading(true)
     try {
       const formData = new FormData()
-      formData.append('image', await prepareImageUpload(file))
+      formData.append('image', file)
+      formData.append('uploadType', 'logo')
       const res = await api.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
       handleChange('logo', res.data.url)
       toast.success('Image uploaded!')
-    } catch { toast.error('Upload failed') } finally { setUploading(false) }
+    } catch (err) { toast.error(err.response?.data?.error || 'Upload failed') } finally { setUploading(false) }
   }
 
   const openAdd = () => { setForm({ ...emptyBrand }); setEditing(null); setShowForm(true) }

@@ -98,7 +98,7 @@ export default function Navbar() {
             <img
               src={navbar.logo || '/brand/gcl-main-logo.png'}
               alt={navbar.brandName || 'Global Cosmetics Lines'}
-              className="h-[46px] w-auto max-w-none object-contain max-md:h-[42px]"
+              className="h-[46px] w-auto max-w-[min(48vw,220px)] object-contain max-md:h-[42px]"
             />
           </Link>
 

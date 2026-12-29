@@ -21,7 +21,7 @@ export default function Footer() {
         <div className="footer-links">
           <div>
             <Link to="/" className="flex items-center gap-2.5">
-              <img src="/brand/gcl-main-logo.png" alt="Global Cosmetics Lines" className="h-[48px] w-auto max-w-none bg-white rounded-[8px] px-3 py-1.5" />
+              <img src={content?.navbar?.logo || '/brand/gcl-main-logo.png'} alt="Global Cosmetics Lines" className="h-[48px] w-auto max-w-full object-contain" />
             </Link>
             <p className="max-w-[300px] text-[0.86rem] text-white/55 leading-[1.7] mt-5">
               {footer.description}

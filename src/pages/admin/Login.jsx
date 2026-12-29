@@ -1,3 +1,4 @@
+import { useData } from '../../context/DataContext'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -8,6 +9,7 @@ export default function AdminLogin() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const { content } = useData()
   const { login } = useAuth()
   const navigate = useNavigate()
 
@@ -34,8 +36,8 @@ export default function AdminLogin() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <span className="w-[132px] h-[52px] rounded-full grid place-items-center bg-white border border-[var(--color-line)] px-3 shadow-[0_12px_40px_rgba(20,32,66,0.12)]">
-              <img src="/brand/gcl-main-logo.png" alt="Global Cosmetics Lines" className="softyy-media-contain" />
+            <span className="w-[132px] h-[52px] grid place-items-center">
+              <img src={content?.navbar?.logo || '/brand/gcl-main-logo.png'} alt="Global Cosmetics Lines" className="softyy-media-contain" />
             </span>
           </div>
           <h1

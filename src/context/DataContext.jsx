@@ -210,7 +210,7 @@ const normalizeCompanyLanguage = (value, key = '') => {
     )
   }
   if (typeof value !== 'string') return value
-  if (['href', 'url', 'image', 'images', 'logo', 'email', 'phone', 'whatsappUrl', 'facebookUrl'].includes(key)) return value
+  if (['href', 'url', 'image', 'images', 'logo', 'favicon', 'email', 'phone', 'whatsappUrl', 'facebookUrl'].includes(key)) return value
 
   return value
     .replaceAll('Global Cosmetics Line\'s', 'Global Cosmetics Lines')
@@ -441,6 +441,10 @@ const normalizeCategories = (data) => data
 
 export function DataProvider({ children }) {
   const [content, setContent] = useState(null)
+  useEffect(() => {
+    const icon = document.querySelector('link[rel="icon"]')
+    if (icon) icon.href = content?.navbar?.favicon || '/favicon.png'
+  }, [content?.navbar?.favicon])
   const [products, setProducts] = useState([])
   const [brands, setBrands] = useState([])
   const [categories, setCategories] = useState([])
