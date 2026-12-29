@@ -443,8 +443,8 @@ export function DataProvider({ children }) {
   const [content, setContent] = useState(null)
   useEffect(() => {
     const icon = document.querySelector('link[rel="icon"]')
-    if (icon) icon.href = content?.navbar?.favicon || '/favicon.png'
-  }, [content?.navbar?.favicon])
+    if (icon && content) icon.href = content.navbar?.favicon?.trim() || '/favicon.png'
+  }, [content])
   const [products, setProducts] = useState([])
   const [brands, setBrands] = useState([])
   const [categories, setCategories] = useState([])
