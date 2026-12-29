@@ -1,4 +1,4 @@
-import { prepareBannerUpload } from '../../utils/prepareBannerUpload';
+import { prepareBannerUpload } from '../../utils/prepareImageUpload';
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ChevronDown, ChevronUp, Plus, Save, Trash2, Upload } from 'lucide-react'
